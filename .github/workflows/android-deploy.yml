@@ -81,8 +81,11 @@ jobs:
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
+          VERSION_CODE=$((14 + ${{ github.run_number }}))
+          echo "Building Android AAB with versionCode=$VERSION_CODE"
           cd android
           ./gradlew :app:bundleRelease \
+            -PANDROID_VERSION_CODE="$VERSION_CODE" \
             -PMYAPP_RELEASE_STORE_FILE=release.keystore \
             -PMYAPP_RELEASE_STORE_PASSWORD="$KEYSTORE_PASSWORD" \
             -PMYAPP_RELEASE_KEY_ALIAS="$KEY_ALIAS" \
@@ -103,5 +106,5 @@ jobs:
           serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON || secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: com.aniket3077.cngbharatmobile
           releaseFiles: android/app/build/outputs/bundle/release/app-release.aab
-          track: internal
+          tracks: internal
           status: completed

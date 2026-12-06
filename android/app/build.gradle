@@ -92,7 +92,8 @@ android {
         applicationId 'com.aniket3077.cngbharatmobile'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 14
+        def rawVersionCode = findProperty('ANDROID_VERSION_CODE')?.toString()?.trim()
+        versionCode(rawVersionCode ? rawVersionCode.toInteger() : 15)
         versionName "1.0.2"
 
         buildConfigField "String", "REACT_NATIVE_RELEASE_LEVEL", "\"${findProperty('reactNativeReleaseLevel') ?: 'stable'}\""
