@@ -21,7 +21,7 @@ export default function PaymentScreen({ navigation, route }: Props) {
   const { isAuthenticated, checkSubscription } = useAuth();
   const planId = route?.params?.planId ?? '1_month';
   const planName = route?.params?.planName ?? 'Monthly Plan';
-  const amountRupees = route?.params?.amountRupees ?? 15;
+  const amountRupees = route?.params?.amountRupees ?? 10;
   const color = route?.params?.color ?? '#3B82F6';
   const autoPay = route?.params?.autoPay ?? true;
 
@@ -36,8 +36,25 @@ export default function PaymentScreen({ navigation, route }: Props) {
     }
   }, [isAuthenticated, navigation]);
 
+  const pollSubscriptionSync = async (maxRetries = 5, delayMs = 1500): Promise<boolean> => {
+    for (let attempt = 0; attempt < maxRetries; attempt++) {
+      try {
+        const active = await checkSubscription();
+        if (active) {
+          return true;
+        }
+      } catch {
+        // Continue retrying
+      }
+      if (attempt < maxRetries - 1) {
+        await new Promise((resolve) => setTimeout(resolve, delayMs));
+      }
+    }
+    return false;
+  };
+
   const finalizeSubscription = async (message?: string) => {
-    await checkSubscription();
+    await pollSubscriptionSync(3, 1000);
     Alert.alert('Success', message || `${planName} activated successfully!`);
     navigation.goBack();
   };
@@ -122,15 +139,33 @@ export default function PaymentScreen({ navigation, route }: Props) {
 
       try {
         const data = await RazorpayCheckout.open(options);
-        const verifyResponse = await customerProfileApi.verifyPayment({
-          razorpay_order_id: data.razorpay_order_id,
-          razorpay_payment_id: data.razorpay_payment_id,
-          razorpay_signature: data.razorpay_signature,
-          planType: planId,
-        });
-        await finalizeSubscription(
-          verifyResponse?.commission?.reason ?? `${planName} activated successfully!`,
-        );
+        try {
+          const verifyResponse = await customerProfileApi.verifyPayment({
+            razorpay_order_id: data.razorpay_order_id,
+            razorpay_payment_id: data.razorpay_payment_id,
+            razorpay_signature: data.razorpay_signature,
+            planType: planId,
+          });
+          await finalizeSubscription(
+            verifyResponse?.commission?.reason ?? `${planName} activated successfully!`,
+          );
+        } catch (_verifyErr) {
+          // If direct verify API call failed or timed out, fallback to polling
+          // because the webhook may have already processed or will process the payment
+          setLoading(true);
+          const synced = await pollSubscriptionSync(6, 2000);
+          setLoading(false);
+          if (synced) {
+            Alert.alert('Success', `${planName} activated successfully!`);
+            navigation.goBack();
+          } else {
+            Alert.alert(
+              'Payment Under Verification',
+              'Payment was received and is being processed. Your subscription will activate shortly.'
+            );
+            navigation.goBack();
+          }
+        }
       } catch (paymentError: any) {
         if (paymentError?.code === 0 || paymentError?.code === 'PAYMENT_CANCELLED') {
           Alert.alert('Payment Cancelled', 'You cancelled the process.');

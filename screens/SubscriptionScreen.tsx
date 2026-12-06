@@ -46,7 +46,7 @@ const PLAN_DATA = [
   {
     type: 'monthly',
     name: '30-Day Plan',
-    price: 15,
+    price: 10,
     duration: '30 days',
     accent: '#FEF08A', // Soft yellow / cream
     badge: 'Starter',
@@ -61,7 +61,7 @@ const PLAN_DATA = [
   {
     type: 'quarterly',
     name: '180-Day Plan',
-    price: 85,
+    price: 60,
     duration: '180 days',
     accent: '#84CC16', // Vibrant lime green (Featured plan matching the screenshot)
     badge: 'Best Balance',
@@ -76,7 +76,7 @@ const PLAN_DATA = [
   {
     type: 'annual_premium',
     name: '365-Day Plan',
-    price: 150,
+    price: 350,
     duration: '365 days',
     accent: '#99F6E4', // Soft pastel teal/mint
     badge: 'Power Plan',
