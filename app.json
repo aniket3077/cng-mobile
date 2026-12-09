@@ -30,7 +30,7 @@
         "backgroundColor": "#ffffff"
       },
       "package": "com.aniket3077.cngbharatmobile",
-      "versionCode": 17,
+      "versionCode": 18,
       "permissions": [
         "ACCESS_COARSE_LOCATION",
         "ACCESS_FINE_LOCATION",
