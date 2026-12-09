@@ -21,7 +21,7 @@
         "NSFaceIDUsageDescription": "We use Face ID to securely authenticate your account"
       },
       "config": {
-        "googleMapsApiKey": "AIzaSyBu0svhEr_Y1OtNydq4FkAtiTGvWIwFHH4"
+        "googleMapsApiKey": ""
       }
     },
     "android": {
@@ -30,7 +30,7 @@
         "backgroundColor": "#ffffff"
       },
       "package": "com.aniket3077.cngbharatmobile",
-      "versionCode": 15,
+      "versionCode": 17,
       "permissions": [
         "ACCESS_COARSE_LOCATION",
         "ACCESS_FINE_LOCATION",
@@ -40,7 +40,7 @@
       ],
       "config": {
         "googleMaps": {
-          "apiKey": "AIzaSyBu0svhEr_Y1OtNydq4FkAtiTGvWIwFHH4"
+          "apiKey": ""
         }
       },
       "playStoreUrl": "https://play.google.com/store/apps/details?id=com.aniket3077.cngbharatmobile",
